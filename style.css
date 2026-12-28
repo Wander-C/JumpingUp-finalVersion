@@ -57,3 +57,14 @@ article{overflow:auto;width:100%;white-space:pre-line;line-height:1.9;text-align
 .icon canvas{position:static;width:100%;height:100%;pointer-events:none}
 
 .catalog #actions{margin-top:3cqw}
+#bookToggle,.catalog input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+#bookToggle:not(:checked)~#book,#bookToggle:checked~#home,#bookToggle:checked~#dialog{display:none}
+#book{z-index:7;background:#061216fa}
+#book label,#atlas{display:grid;place-items:center;min-height:44px;cursor:pointer;touch-action:manipulation}
+#book nav label{flex:1}
+#book nav label:has(:checked){color:#ffe4ab;background:#dec17c14;border-bottom:1px solid #e3c08a}
+#book article{display:none}
+#book:has([value="0"]:checked) [data-page="0"],#book:has([value="1"]:checked) [data-page="1"],#book:has([value="2"]:checked) [data-page="2"]{display:block}
+#book .primary{margin-top:4cqw}
+#home:not([hidden])~#book #bookResume,#home:not([hidden])~#book .backPause,#home[hidden]~#book label.primary{display:none}
+#bookToggle:focus-visible~#home #atlas,#book nav label:focus-within{outline:1px solid #e3c08a}
