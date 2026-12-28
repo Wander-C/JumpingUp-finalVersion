@@ -1,0 +1,33 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>幽囚狱 · 跃狱</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<canvas id="cv" width="420" height="740"></canvas>
+<section id="home" class="panel">
+<div class="eyebrow">仙 舟 罗 浮　 /　十 王 司</div>
+<h1>幽囚狱<span>·</span>跃狱</h1>
+
+<nav id="modes"><button data-mode="story">百层出狱</button><button data-mode="daily">每日越狱令</button><button data-mode="endless">无尽试炼</button></nav>
+<div id="rule"></div>
+<div class="cards">
+<button data-char="jingliu"><img src="assets/jingliu.png" alt=""><strong>镜 流</strong>冲刺 · 转魄</button>
+<button data-char="luocha"><img src="assets/luocha.png" alt=""><strong>罗 刹</strong>结界 · 治疗</button>
+</div>
+<p id="tip"></p>
+<button class="primary" id="start">开 始</button>
+<footer><button id="guide">操作</button><button id="awards">成就录</button><button id="sound">音效 开</button></footer>
+<small id="storage"></small>
+</section>
+<div id="hud" hidden>
+<div class="top"><div><b id="floor"></b>　<span id="zone"></span></div><div id="life"></div><button id="pause" aria-label="暂停">Ⅱ</button></div>
+<div id="meter"><i></i></div><div id="alert"></div>
+<div id="resource"></div><button id="skill"></button>
+</div>
+<section class="panel" id="dialog" hidden><h2></h2><article></article><div id="actions"></div></section>
+<div id="toast" hidden></div>
+</main>
+<script src="render.js"></script><script src="game.js"></script><script src="ui.js"></script>
+</html>
