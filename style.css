@@ -43,3 +43,14 @@ article{overflow:auto;width:100%;white-space:pre-line;line-height:1.9;text-align
 #actions button+button{margin-top:2cqw;color:#9ccbbb}
 #toast{position:absolute;top:16%;left:50%;transform:translateX(-50%);background:#051719e6;color:#ffe7ac;border-block:1px solid #dec68c66;font-size:3.6cqw;padding:2cqw 4cqw;text-align:center;white-space:nowrap;pointer-events:none}
 #rule:empty{height:6cqw}
+.catalog h2{margin:0 0 3cqw}
+.catalog article{padding:0;border:0;white-space:normal}
+.catalog nav{margin:0 0 2cqw}
+.catalog nav button{white-space:nowrap}
+.entry{display:flex;align-items:center;gap:3cqw;min-height:17.5cqw;border-bottom:1px solid #9cdab526;font:3.15cqw/1.45 sans-serif}
+.entry strong{font:600 3.8cqw/1.3 serif;color:#f0d8a4;margin:0 0 .7cqw}
+.icon{flex:none;display:grid;place-items:center;width:14cqw;height:14cqw;border:1px solid #42726988;background:radial-gradient(#194238,#0a191d);overflow:hidden}
+.icon svg{width:78%}
+.icon canvas{position:static;width:100%;height:100%;pointer-events:none}
+
+.catalog #actions{margin-top:3cqw}

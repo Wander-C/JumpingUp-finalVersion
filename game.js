@@ -1,6 +1,6 @@
 ﻿const zones=['无间狱渊','焦热狱层','阴寒狱层','中转狱层','幽府警戒区','幽囚狱门'];
 const ends=[15,35,55,75,95,100];
-const foes=['巡逻狱卒','步离逃犯','机巧巡卫','幽府猎犬','侦察鸟','镇狱金人'];
+const foes=['巡逻狱卒','步离逃犯','咆哮灵柩'];
 const names={jingliu:'镜流',luocha:'罗刹'};
 const base=635, gap=116;
 let G;
@@ -14,7 +14,7 @@ function randomMap(){
 }
 function init(char,mode,seed){
   G={char,mode,seed,player:{x:181,y:base-58,w:58,h:58,vx:0,vy:-14.2},
-    platforms:[],monsters:[],pickups:[],particles:[],floatTexts:[],monsterSprites:[sprites.monster1,sprites.monster2],
+    platforms:[],monsters:[],pickups:[],particles:[],floatTexts:[],
     keys:{},pointerX:null,face:1,frame:0,camY:0,floorCount:0,next:0,lastX:210,
     hearts:mode==='daily'?2:3,shield:false,invuln:0,shake:0,bumps:0,
     stack:0,chain:0,clean:0,heals:0,healAt:0,rescue:true,ready:true,dash:0,power:0,field:0,
@@ -46,8 +46,8 @@ function generate(){
     const primary=add(cx,w,type);
     if(n%15===8)G.pickups.push({x:cx,y:y-34,phase:0,pass:false,pl:primary});
     if(large && n && n!==100){
-      const k=(n/6-1)%6;
-      G.monsters.push({kind:k,index:k%2,n,w:58,h:58,x:100+r()*160,dir:r()<.5?-1:1,
+      const k=(n/6-1)%foes.length;
+      G.monsters.push({kind:k,n,w:58,h:58,x:100+r()*160,dir:r()<.5?-1:1,
         floorY:y,hoverY:y-6,phase:r()*6,speed:1.1+Math.min(n,120)*.008});
     }
     if(!large && n>=3 && (n%2 || n%10===0)){
@@ -55,7 +55,6 @@ function generate(){
       let t='normal';
       if(n<92||G.mode==='endless'){
         if(n%16===9||daily&&n%16===1)t='bird';
-        else if(n%14===5 || z===3&&n%6===1)t='portal';
         else if(n%20===10)t='wheel';
         else if(n%8===3)t='seal';
       }
@@ -142,11 +141,10 @@ function land(a){
   if(a.type==='chain'){G.hold=26;p.vy=0;p.vx=0}
   if(a.type==='fire'&&a.hot){hit(p.x+29<a.x+a.w/2?-1:1,'烈焰灼伤');p.vy=PHYS.jumpVy}
   if(a.side&&!a.used){
-    if(a.type==='portal'||a.type==='bird'){
-      a.used=true;G.target=mainAt(a.n+(a.type==='bird'?4:3));
-      G.flight=a.type==='bird'?64:18;G.duration=G.flight;
-      G.from=[p.x,p.y];G.bird=a.type==='bird';
-      if(!G.bird)alarm(8);
+    if(a.type==='bird'){
+      a.used=true;G.target=mainAt(a.n+4);
+      G.flight=64;G.duration=G.flight;
+      G.from=[p.x,p.y];
       sound('dash');
     }
     if(a.type==='wheel'){
@@ -182,16 +180,16 @@ function enemies(prev){
     if(k===1&&near&&t===120)m.dir=cx<m.x+29?-1:1;
     m.x+=m.dir*m.speed*(G.alert>=25?1.35:1)*(k===1&&t>=120&&t<145?4:1);
     if(m.x<62||m.x>300){m.dir*=-1;m.x=clamp(m.x,62,300)}
-    m.hoverY=m.floorY-5-(k===3?116*Math.max(0,Math.sin(t*Math.PI/90)):k===4?44+17*Math.sin(t*.07):0);
+    m.hoverY=m.floorY-5;
     const dx=cx-m.x-29,dy=p.y+29-m.hoverY;
     m.warning=t>=85&&t<133;m.active=t>=133&&t<149;
     if(!near||G.flight)continue;
-    if(!m.seen&&!G.field&&Math.abs(dx)<(k===4?110:66)){
-      m.seen=true;alarm(k===4?25:10);
+    if(!m.seen&&!G.field&&Math.abs(dx)<66){
+      m.seen=true;alarm(10);
     }
-    if(m.active&&((k===2&&Math.abs(dx)<140&&Math.abs(dy+29)<18)||(k===5&&Math.abs(p.y+58-m.floorY)<14&&Math.abs(dx)<128)))hit(Math.sign(dx)||1,foes[k]);
+    if(k===2&&m.active&&Math.abs(p.y+58-m.floorY)<14&&Math.abs(dx)<128)hit(Math.sign(dx)||1,foes[k]);
     if(Math.abs(dx)>29||dy<-70||dy>10)continue;
-    const stomp=p.vy>0&&prev<=m.hoverY-40&&k!==5;
+    const stomp=p.vy>0&&prev<=m.hoverY-40&&k!==2;
     if(stomp||G.power&&G.dash){
       m.dead=true;addHitParticles(m.x+29,m.hoverY-24);alarm(5);sound('dash');
       if(stomp){p.vy=-17.5;G.ready=true;advance(m.n)}

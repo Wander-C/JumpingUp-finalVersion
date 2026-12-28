@@ -17,8 +17,7 @@ const PHYS = {
 const ASSETS = {
   jingliu: 'assets/jingliu.png',
   luocha: 'assets/luocha.png',
-  monster1: 'assets/monster1.png',
-  monster2: 'assets/monster2.png'
+  foe0:'assets/monster1.png', foe1:'assets/monster2.png', foe2:'assets/roar.png'
 };
 
 const sprites = {};
@@ -405,6 +404,19 @@ function drawPickups() {
   }
 }
 
+// Local sprite coordinates. Mask the starfield only while drawing the supplied card.
+function paintFoe(g,sp,kind,x,feet){
+  g.save();
+  g.translate(x,feet);
+  if(kind===2){
+    g.scale(.072,.072);g.translate(-500,-928);
+    g.clip(new Path2D('M75 916L120 821 185 708 178 789 247 710 257 753 325 619 252 634 238 700 192 596 184 650 209 678 169 662 155 683 166 718 123 693 111 724 89 676 109 643 130 634 118 610 150 540 135 473 143 428 216 368 217 313 319 128 366 156 372 195 400 161 470 64 518 58 558 100 566 95 646 119 664 138 744 86 776 89 776 124 721 215 744 305 771 325 807 185 814 278 854 345 892 244 900 358 892 437 918 489 913 529 871 620 845 578 853 645 826 731 855 707 906 821 940 919 850 894 840 927 789 899 712 908 673 730 660 773 687 734 667 650 612 585 565 508 536 540 526 584 474 602 443 525 435 566 414 582 443 676 314 835 306 894 246 902 228 879 162 925 166 902Z M310 455L348 421 338 385 371 333 448 377 469 440 427 423Z M557 381L635 395 614 433 578 397Z M705 363L731 376 715 431 713 463 746 486 749 558 705 589 660 480Z'),'evenodd');
+    g.drawImage(sp,0,0,1000,1000);
+  }else if(kind===1){
+    g.drawImage(sp,-37,-84,74,100);
+  }else g.drawImage(sp,-22,-64,44,64);
+  g.restore();
+}
 function drawMonsters(heat) {
   for (let i = 0; i < G.monsters.length; i++) {
     const m = G.monsters[i];
@@ -420,29 +432,17 @@ function drawMonsters(heat) {
     ctx.arc(gx, baseY, 34, 0, Math.PI * 2);
     ctx.fill();
 
-    const sp = G.monsterSprites[m.index] || fallbackMonsters[m.index];
+    const sp = sprites["foe"+m.kind] || fallbackMonsters[m.kind%2];
     if (!sp) continue;
 
     const bob = Math.sin(G.frame * 0.09 + m.phase) * 2.2;
-    // Account for the transparent margins in the second source sprite.
-    const inset=m.index===1&&sp===sprites.monster2;
-    const boxW = 66, boxH = inset?98:64;
-    const ratio = sp.width / sp.height;
-    let dw, dh;
-    if (ratio > 1) { dw = boxW; dh = boxW / ratio; }
-    else { dh = boxH; dw = boxH * ratio; }
-
-    const dx = m.x + (m.w - dw) / 2;
-    const dy = baseY - dh + bob + (inset?14:0);
-
     ctx.save();
     if (m.dir > 0) {
       ctx.translate(gx, 0);
       ctx.scale(-1, 1);
       ctx.translate(-gx, 0);
     }
-    ctx.filter=['none','brightness(1.35) saturate(1.6)','hue-rotate(65deg)','brightness(1.5)','hue-rotate(150deg)','sepia(1) brightness(1.6)'][m.kind];
-    ctx.drawImage(sp, dx, dy, dw, dh);
+    paintFoe(ctx,sp,m.kind,gx,baseY+bob);
     ctx.restore();
   }
 }
@@ -621,16 +621,10 @@ function markers(){
     if(y<0||y>780||a.broken)continue;
     if(a.off){label('封',x,y+4,'#a886b3');continue}
     if(a.used)continue;
-    const tags={chain:'锁链',ice:'冰',fire:'炽',lift:'↕',seal:'封印',wheel:'轮钥',bird:'机巧鸟',portal:'画屏'};
-    const c={fire:'#ff9363',ice:'#8bdfff',portal:'#84ffe7',bird:'#ffdf84',seal:'#d6a5ff',lift:'#ffe594',chain:'#cbced9',wheel:'#ffc861'}[a.type];
+    const tags={chain:'锁链',ice:'冰',fire:'炽',lift:'↕',seal:'封印',wheel:'轮钥',bird:'机巧鸟'};
+    const c={fire:'#ff9363',ice:'#8bdfff',bird:'#ffdf84',seal:'#d6a5ff',lift:'#ffe594',chain:'#cbced9',wheel:'#ffc861'}[a.type];
     if(!c)continue;
     line(a.x,y,a.x+a.w,y,c,3);
-    if(a.type==='portal'){
-      for(let i=-1;i<=1;i++){
-        ctx.fillStyle='#2275659c';ctx.fillRect(x+i*18-8,y-48,16,47);
-        ctx.strokeStyle=c;ctx.strokeRect(x+i*18-8,y-48,16,47);
-      }
-    }
     if(a.type==='bird'||a.type==='wheel'){
       ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-32,12,0,7);ctx.stroke();
       const d=a.type==='bird'?13*Math.sin(G.frame*.13):0;
@@ -651,14 +645,14 @@ function markers(){
   for(const m of G.monsters){
     const y=m.hoverY-G.camY,x=m.x+29,k=m.kind;
     if(y<-20||y>860)continue;
-    label((k===5?'▲ 禁踩 ':k===1&&m.warning?'突袭！ ':'')+foes[k],x,y-68,k===5?'#ff9677':'#e5ddd2',12);
-    if((k===2||k===5)&&(m.warning||m.active)){
-      const d=k===5?128:140,b=y+(k===5?3:-29);
+    label((k===2?'▲ 禁踩 ':k===1&&m.warning?'突袭！ ':'')+foes[k],x,y-68,k===2?'#ff9677':'#e5ddd2',12);
+    if(k===2&&(m.warning||m.active)){
+      const d=128,b=y+5;
       line(x-d,b,x+d,b,m.active?'#ff663e':'#ff724f99',m.active?9:2);
       label('！',x,b-5,'#ffad96');
     }
   }
-  if(G.flight)label(G.bird?'机巧鸟':'换境',G.player.x+29,G.player.y-G.camY+68);
+  if(G.flight)label('机巧鸟',G.player.x+29,G.player.y-G.camY+68);
 }
 function overlay(){
   if(G.hold)label('锁链',G.player.x+29,G.player.y-G.camY-8);
