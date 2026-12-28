@@ -25,6 +25,9 @@ strong{display:block;font-size:5cqw;margin:1cqw 0 2cqw}
 .primary{background:linear-gradient(100deg,#dec28b,#f9e8bf,#dec28b);color:#142426;width:100%;font-size:4.2cqw;padding:3cqw;clip-path:polygon(3% 0,100% 0,100% 72%,97% 100%,0 100%,0 28%)}
 .primary:hover,.primary:focus-visible{background:#fff0c8;color:#14362e}
 footer{margin:2cqw 0 3cqw;color:#8bd2bf}
+#atlas{flex:1.3;color:#f5d599;border:1px solid #cba77177;background:#e1bc7512;border-radius:1.3cqw}
+footer button,.catalog nav button{min-height:44px;touch-action:manipulation}
+#dialog{z-index:5}
 #hud{pointer-events:none;font:3.2cqw sans-serif;padding:3cqw 4cqw;text-shadow:0 1px 4px black;background:linear-gradient(#030909ed,transparent 17%,transparent 88%,#030909c9)}
 #hud button{pointer-events:auto;background:#09191cd9;border:1px solid #a2d8ba88;border-radius:50%;width:10cqw;height:10cqw}
 .top{display:flex;align-items:center;justify-content:space-between}
